@@ -10,14 +10,14 @@
 
 This repository contains a quantum error correction (QEC) memory experiment evaluating the performance, logical error suppression, and runtime complexity of **PyMatching v2 (Sparse Blossom)** paired with **Stim**. 
 
-Building upon a baseline two-distance memory demo, this study benchmarks a rotated surface code $Z$-basis memory circuit across three code distances ($d \in \{5, 9, 17\}$) under uniform circuit-level depolarizing noise ($p = 0.20\%$). Through structured `pandas` summary tables, ordinary least squares (OLS) and power-law regression models, and scaling visualizations, this project validates the core empirical claims of Higgott & Gidney's *Sparse Blossom* algorithm—demonstrating that while total decoding time scales roughly cubically with code distance ($O(d^3)$) due to 3D space-time graph expansion, it scales **linearly with the detector graph size ($O(N_{\text{det}})$)** below the surface code threshold.
+Building upon a baseline two-distance memory demo, this study benchmarks a rotated surface code $Z$-basis memory circuit across three code distances ($d \in \{5, 9, 17\}$) under uniform circuit-level depolarizing noise ($p = 0.20\%$). Through structured `pandas` summary tables, ordinary least squares (OLS) and power-law regression models, and scaling visualizations, this project validates the core empirical claims of Higgott & Gidney's *Sparse Blossom* algorithm—demonstrating that while total decoding time scales roughly cubically with code distance (O(d^3)) due to 3D space-time graph expansion, it scales **linearly with the detector graph size** below the surface code threshold.
 
 ---
 
 ## Experimental Setup
 
 ### Software & Environment
-* **Primary Notebook:** `FINAL_V2.ipynb` (derived from `demo_sparse_blossom.py`)
+* **Primary Notebook:** `FINAL_V2.ipynb` (built off from `demo_sparse_blossom.py`)
 * **Language & Runtime:** Python 3.12.2 (`.venv` on Windows)
 * **Hardware:** Lenovo Slim 7 Pro X (AMD Ryzen 7 6800HS Creator Edition)
 * **Dependencies:**
@@ -103,7 +103,7 @@ Wall-clock elapsed time is measured independently via `time.perf_counter()`:
 | **$d = 9$** | $188$ | $720$ | $0.00008 \pm 0.00004$ | $0.2786$ | $1.2009$ | $2.669\,\mu\text{s}$ | $33.36\,\text{ns}$ | $41,635\text{ shots/s}$ |
 | **$d = 17$** | $628$ | $4,896$ | $0.00000 \pm 0.00000$ | $2.7652$ | $8.8865$ | $10.455\,\mu\text{s}$ | $36.30\,\text{ns}$ | $5,626\text{ shots/s}$ |
 
-*(Note: Stim indexes physical qubits on a 2D coordinate grid with unused padding coordinates, reporting $64, 188, 628$ total indices for $2d^2 - 1 = 49, 161, 577$ active qubits. An observed logical error rate of `0.00000` at $d=17$ indicates zero logical failures across $50,000$ shots, corresponding to a 95% confidence upper bound of $p_L < 6.0 \times 10^{-5}$.)*
+*(Note: Running the notebook multiple times will change results above)*
 
 ### 2. Regression & Runtime Complexity Models
 
@@ -120,7 +120,7 @@ Wall-clock elapsed time is measured independently via `time.perf_counter()`:
 
 1. **Exponential Logical Error Suppression Below Threshold:**
    Scaling code distance from $d = 5$ to $d = 9$ reduces the logical error rate by **$13.25\times$** (from $0.106\%$ to $0.008\%$, corresponding to an error suppression factor $\Lambda \approx 3.64$ per $+2$ distance step). By $d = 17$, zero logical errors occur across $50,000$ shots.
-2. **Cubic Scaling in Distance ($O(d^3)$) vs. Linear Scaling in Graph Size ($O(N_{\text{det}})$):**
+2. **Cubic Scaling in Distance vs. Linear Scaling in Graph Size:**
    Increasing $d$ by $3.40\times$ ($5 \to 17$) increases batch decoding time by **$56.26\times$** ($0.1580\,\text{s} \to 8.8865\,\text{s}$), ruling out linear scaling in $d$. Because $r = d$ rounds are executed, the 3D space-time detector graph expands cubically as $N_{\text{det}} = d(d^2 - 1) = \Theta(d^3)$ ($40.80\times$ larger from $d=5$ to $d=17$). When plotted directly against $N_{\text{det}}$, decoding time follows a straight line with **$R^2 = 0.99996$**, confirming Sparse Blossom's expected linear scaling in graph size below threshold.
 3. **Mild Small-Distance Boundary & Cache Overhead ($\alpha = 3.29$ vs. $3.00$):**
    Amortized per-detector decoding cost rises modestly from $26.33\,\text{ns}$ ($d=5$) to $33.36\,\text{ns}$ ($d=9$, $+27\%$) before leveling off at $36.30\,\text{ns}$ ($d=17$, $+9\%$). At $d=5$, a higher fraction of detectors border spatial/temporal boundaries (terminating Flooder search trees early) and the 120-node graph fits entirely in L1 CPU cache; by $d=17$, bulk exploration and L2/L3 cache pressure stabilize the per-node cost.
